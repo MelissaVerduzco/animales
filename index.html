@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clasifica al Animal con su Entorno</title>
+  <link rel="stylesheet" type="text/css" href="C:\Users\jamil\OneDrive\Escritorio\MIO\ESCUELA\PRIMER SEMESTRE\TECNOLOGIA\juego\styles.css" />
+</head>
+<body>
+  <h1>Juego: Clasifica al Animal con su Entorno</h1>
+  <h3>Arrastra cada animal al hábitat correcto.</h3>
+
+  <div class="container">
+    <div class="animals" id="animals">
+      <div class="item" draggable="true" data-habitat="Desierto"><img src="serpiente.png" />Serpiente</div>
+      <div class="item" draggable="true" data-habitat="Sabana"><img src="leon.png"/>León</div>
+      <div class="item" draggable="true" data-habitat="Ártico"><img src="oso.png"/>Oso Polar</div>
+      <div class="item" draggable="true" data-habitat="Océano"><img src="delfin.png"/>Delfín</div>
+      <div class="item" draggable="true" data-habitat="Sabana"><img src="elefante.png"/>Elefante</div>
+      <div class="item" draggable="true" data-habitat="Ártico"><img src="pinguino.png"/>Pingüino</div>
+      <div class="item" draggable="true" data-habitat="Desierto"><img src="escorpion.png"/>Escorpión</div>
+      <div class="item" draggable="true" data-habitat="Océano"><img src="tiburon.png"/>Tiburón</div>
+    </div>
+
+    <div class="habitats">
+      <h3>Sabana</h3>
+      <div class="habitat-box" data-habitat="Sabana"></div>
+
+      <h3>Océano</h3>
+      <div class="habitat-box" data-habitat="Océano"></div>
+
+      <h3>Ártico</h3>
+      <div class="habitat-box" data-habitat="Ártico"></div>
+
+      <h3>Desierto</h3>
+      <div class="habitat-box" data-habitat="Desierto"></div>
+    </div>
+  </div>
+
+  <button id="reiniciar">🔄 Reiniciar juego</button>
+
+  <script>
+    const animalsContainer = document.getElementById('animals');
+    const boxes = document.querySelectorAll('.habitat-box');
+
+    // Guarda el HTML original de los animales
+    const animalesOriginales = animalsContainer.innerHTML;
+
+    function activarDragAndDrop() {
+      const items = document.querySelectorAll('.item');
+
+      items.forEach(item => {
+        item.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text', item.dataset.habitat + '|' + item.outerHTML);
+          item.classList.add('dragging');
+        });
+
+        item.addEventListener('dragend', () => {
+          item.classList.remove('dragging');
+        });
+      });
+    }
+
+    boxes.forEach(box => {
+      box.addEventListener('dragover', e => {
+        e.preventDefault();
+        box.classList.add('dragover');
+      });
+
+      box.addEventListener('dragleave', () => {
+        box.classList.remove('dragover');
+      });
+
+      box.addEventListener('drop', e => {
+        e.preventDefault();
+        box.classList.remove('dragover');
+
+        const data = e.dataTransfer.getData('text').split('|');
+        const habitatCorrecto = data[0];
+        const htmlItem = data.slice(1).join('|');
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlItem;
+        const elemento = tempDiv.firstChild;
+
+        
+        const dragging = document.querySelector('.dragging');
+        if (dragging) dragging.remove();
+
+        
+        if (habitatCorrecto === box.dataset.habitat) {
+          elemento.classList.add('correct');
+        } else {
+          elemento.classList.add('wrong');
+          elemento.innerHTML += ' ❌';
+        }
+
+        
+        elemento.setAttribute('draggable', 'false');
+
+        box.appendChild(elemento);
+      });
+    });
+
+    
+    document.getElementById('reiniciar').addEventListener('click', () => {
+      
+      boxes.forEach(box => box.innerHTML = '');
+
+      
+      animalsContainer.innerHTML = animalesOriginales;
+
+      
+      activarDragAndDrop();
+    });
+
+    
+    activarDragAndDrop();
+  </script>
+</body>
+</html>
